@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>dカード PLATINUM 訴求チェック</title>
+    
+    <style>
+        :root { 
+            --primary: #222222; /* プラチナブラック */
+            --secondary: #E5E5E5; /* プラチナシルバー */
+            --accent: #c0c0c0; /* 光沢感 */
+            --bg: #101010; /* 背景ダーク */
+            --text: #ffffff; 
+            --card-bg: #1a1a1a;
+        }
+        body { font-family: "Helvetica Neue", Arial, sans-serif; background: var(--bg); margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; -webkit-user-select: none; color: var(--text); }
+        
+        header { background: linear-gradient(135deg, #000000 0%, #333333 100%); color: white; width: 100%; text-align: center; padding: 18px 0; border-bottom: 1px solid #444; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.8); }
+        h1 { margin: 0; font-size: 1.1rem; letter-spacing: 0.1em; font-weight: 300; text-transform: uppercase; background: linear-gradient(to right, #fff, #999); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .update-info { font-size: 0.65rem; color: #888; margin-top: 5px; font-weight: normal; letter-spacing: 0.05em; }
+        
+        .progress-container { width: 100%; background: #333; height: 4px; }
+        #progress-bar { background: linear-gradient(90deg, #fff, #888); width: 0%; height: 100%; transition: 0.5s ease-out; }
+
+        .stat-area { font-size: 0.75rem; margin-top: 15px; opacity: 0.6; color: #bbb; letter-spacing: 0.1em; }
+
+        .container { width: 88%; max-width: 380px; margin-top: 30px; perspective: 1000px; }
+        .card { width: 100%; height: 350px; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.2, 0, 0.2, 1); cursor: pointer; }
+        .card.is-flipped { transform: rotateY(180deg); }
+        
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; box-sizing: border-box; border-radius: 12px; box-shadow: 0 15px 40px rgba(0,0,0,0.6); background: var(--card-bg); color: var(--text); border: 1px solid #333; }
+        
+        /* 表面：マットブラックな質感 */
+        .card-front { background: linear-gradient(145deg, #2a2a2a, #151515); border-top: 1px solid #555; }
+        .card-front::after { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 12px; background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 100%); pointer-events: none; }
+        
+        /* 裏面：白ベースで見やすく */
+        .card-back { transform: rotateY(180deg); background: #fcfcfc; color: #111; border: 2px solid #444; }
+        
+        .cat-badge { position: absolute; top: 20px; left: 20px; background: #333; padding: 5px 12px; border-radius: 4px; font-size: 0.65rem; color: #fff; font-weight: bold; letter-spacing: 0.1em; border: 1px solid #555; }
+        .question { font-size: 1.15rem; font-weight: 500; line-height: 1.6; text-align: center; color: #eee; }
+        .answer { font-size: 1.05rem; line-height: 1.7; text-align: left; width: 100%; color: #222; }
+        .answer strong { color: #000; font-weight: 800; border-bottom: 2px solid #999; }
+        
+        .tap-hint { margin-top: 35px; color: #666; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; }
+
+        .controls { margin-top: 40px; display: flex; gap: 15px; width: 88%; max-width: 380px; }
+        button { flex: 1; padding: 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 0.9rem; transition: 0.2s; letter-spacing: 0.05em; }
+        button:active { transform: scale(0.97); }
+        .btn-check { background: #e0e0e0; color: #000; box-shadow: 0 4px 15px rgba(255,255,255,0.1); }
+        .btn-next { background: #333; color: #ccc; border: 1px solid #444; }
+        
+        .btn-reset { margin-top: 30px; background: transparent; color: #666; text-decoration: none; font-size: 0.7rem; border: none; cursor: pointer; border-bottom: 1px solid #444; padding-bottom: 2px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>d CARD PLATINUM</h1>
+    <div class="update-info">High Status & High Return</div>
+</header>
+<div class="progress-container"><div id="progress-bar"></div></div>
+<div class="stat-area" id="stat-text">Ready...</div>
+
+<div class="container">
+    <div class="card" id="card" onclick="this.classList.toggle('is-flipped')">
+        <div class="card-face card-front">
+            <span class="cat-badge" id="cat-display">-</span>
+            <div class="question" id="q-display">TAP TO START</div>
+            <div class="tap-hint">Tap to Flip</div>
+        </div>
+        <div class="card-face card-back">
+            <div class="answer" id="a-display">---</div>
+            <div class="tap-hint" style="color:#999">Back</div>
+        </div>
+    </div>
+</div>
+
+<div class="controls">
+    <button class="btn-check" onclick="markAsLearned()">習得</button>
+    <button class="btn-next" onclick="nextCard()">次へ</button>
+</div>
+
+<button class="btn-reset" onclick="resetProgress()">進捗リセット</button>
+
+<script>
+    const allData = [
+        // ■基本スペック・年会費
+        { cat: "Basic", q: "dカード PLATINUMの年会費はいくら？", a: "<strong>29,700円（税込）</strong>です。<br>（一見高いですが、特典活用で回収可能です）" },
+        { cat: "Basic", q: "家族カードの年会費は？", a: "<strong>1枚目は無料</strong>です。<br>（夫婦で持てば実質1人あたり約1.5万円の計算になります）" },
+        { cat: "Point", q: "「ドコモ MAX」など携帯料金支払時のポイント還元率は？", a: "最大 <strong>20%還元</strong> です。<br>（GOLDの10%からさらに倍増します）" },
+        { cat: "Point", q: "「ドコモでんき Green」支払時の還元率は？", a: "最大 <strong>20%還元</strong> です。<br>（※エリアや条件により異なりますが、GOLDより優遇されています）" },
+        { cat: "Point", q: "通常のショッピング（街のお店）での還元率は？", a: "<strong>1.0%</strong> です。<br>（基本還元率はGOLDと同じです）" },
+
+        // ■キラーコンテンツ（メリット）
+        { cat: "Benefit", q: "旅行好きに刺さる、世界中の空港ラウンジが使える特典は？", a: "<strong>「プライオリティ・パス」</strong>（通常約7万円相当）が<strong>無料</strong>で付帯します。<br>これだけで年会費の元が取れます。" },
+        { cat: "Benefit", q: "グルメ好きに刺さる「ダイニング特典」の内容は？", a: "高級レストランの所定コースを2名以上で予約すると、<strong>1名分が無料</strong>になります。" },
+        { cat: "Benefit", q: "積立投資（dカード積立）をする際の還元率は？", a: "マネックス証券での積立で <strong>最大1.1%</strong> 還元です。<br>（資産形成をする方には大きなメリットです）" },
+        { cat: "Service", q: "コンシェルジュサービスは付いている？", a: "はい。<strong>24時間365日対応</strong>のプラチナデスクが、レストラン予約や旅行手配を代行します。" },
+        
+        // ■補償・保険（ここがGOLDと違う）
+        { cat: "Insurance", q: "スマートフォン修理費用の補償額（ケータイ補償）は？", a: "年間最大 <strong>20万円</strong> まで補償されます。<br>（GOLDの10万円から倍増。高額な折りたたみスマホ等も安心です）" },
+        { cat: "Insurance", q: "海外旅行保険の補償内容は？", a: "<strong>自動付帯</strong>で、最大1億円（家族特約あり）の手厚い補償がつきます。" },
+
+        // ■損益分岐点・トーク
+        { cat: "Talk", q: "お客様に「GOLDで十分じゃない？」と言われた時の切り返しは？", a: "「携帯料金が月1万円以上なら、<strong>ポイント差分（20%還元）だけで年会費差額の多くが埋まります</strong>。さらに補償も倍の20万円です。」" },
+        { cat: "Talk", q: "ドコモ利用料金が月額いくら以上なら、PLATINUMを検討すべき？", a: "目安として <strong>月10,000円〜15,000円以上</strong> のご家族におすすめです。<br>（20%還元の恩恵が最大化するため）" },
+        { cat: "Talk", q: "「ダイニング特典（1名無料）」を年何回使えば年会費の元が取れる？", a: "お店によりますが、<strong>年1〜2回</strong> 使えばそれだけで約3万円の価値があり、年会費をペイできます。" },
+        { cat: "Bonus", q: "年間利用額特典（クーポン）はある？", a: "はい。年間利用額に応じて、最大 <strong>40,000円相当</strong> のクーポンが貰えます。<br>（GOLDは最大2.2万円相当）" },
+        { cat: "Bonus", q: "年間いくら決済する人なら、クーポンだけで年会費を超えられる？", a: "年間 <strong>400万円以上</strong> 決済する方は、4万円分のクーポンが貰えるので、実質年会費無料以下になります。" },
+
+        // ■デメリット・結論
+        { cat: "Demerit", q: "このカードを「お勧めできない」お客様は？", a: "ドコモ料金が安く（irumo小容量など）、旅行も外食もあまりしない方です。" },
+        { cat: "Demerit", q: "ポイント還元（20%）の注意点は？", a: "月間進呈上限があります。<br>（無制限ではないため、超高額利用者には上限の説明が必要です）" },
+        { cat: "Conclusion", q: "結論、このカードを提案する最強のフレーズは？", a: "「ドコモの料金でポイントを稼ぎ、貯まったポイントで投資し、特別な日はコンシェルジュとラウンジを使う。<strong>ドコモ経済圏のゴール</strong>がこのカードです。」" }
+    ];
+
+    const STORAGE_KEY = 'dcardPlatinum_v1';
+
+    let learnedIndexes = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let currentIndex = 0;
+
+    function updateDisplay() {
+        const remaining = allData.filter((_, i) => !learnedIndexes.includes(i));
+        const progress = (learnedIndexes.length / allData.length) * 100;
+        
+        document.getElementById('progress-bar').style.width = progress + '%';
+        document.getElementById('stat-text').textContent = `STATUS: ${learnedIndexes.length} / ${allData.length}`;
+
+        if (remaining.length === 0) {
+            document.getElementById('cat-display').textContent = "COMPLETED";
+            document.getElementById('q-display').innerHTML = "PLATINUM KNOWLEDGE<br>ACQUIRED";
+            document.getElementById('a-display').innerHTML = "自信を持って、<br>最高ランクのカードをご提案ください。";
+            document.getElementById('card').classList.remove('is-flipped');
+            return;
+        }
+
+        while (learnedIndexes.includes(currentIndex)) {
+            currentIndex = (currentIndex + 1) % allData.length;
+        }
+
+        const data = allData[currentIndex];
+        document.getElementById('cat-display').textContent = data.cat;
+        document.getElementById('q-display').innerHTML = data.q;
+        document.getElementById('a-display').innerHTML = data.a;
+        document.getElementById('card').classList.remove('is-flipped');
+    }
+
+    function markAsLearned() {
+        if (!learnedIndexes.includes(currentIndex)) {
+            learnedIndexes.push(currentIndex);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(learnedIndexes));
+            nextCard();
+        }
+    }
+
+    function nextCard() {
+        currentIndex = (currentIndex + 1) % allData.length;
+        updateDisplay();
+    }
+
+    function resetProgress() {
+        if (confirm('RESET PROGRESS?')) {
+            learnedIndexes = [];
+            localStorage.removeItem(STORAGE_KEY);
+            currentIndex = 0;
+            updateDisplay();
+        }
+    }
+
+    updateDisplay();
+</script>
+</body>
+</html>
